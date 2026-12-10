@@ -7,7 +7,7 @@ export const OPERATION_TERM = "验证签名"
 export const FIELDS = ["签名对象", "签名算法", "验证结果", "稿件标识", "经手编辑", "登记日期", "备注"]
 export const REQUIRED_FIELDS = ["签名对象", "签名算法", "验证结果"]
 export const STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
-export const ACTION_RULES: Record<string, string> = {"验证签名": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
+export const ACTION_RULES: Record<string, string> = {"验证签名": "已确认", "提交确认": "待确认", "撤回记录": "已撤回", "补录更正": "待确认"}
 
 const VALID_ALGOS = ['RSA-SHA256', 'ECDSA-P256', 'Ed25519', 'HMAC-SHA256', 'GPG']
 const VALID_RESULTS = ['通过', '未通过', '警告', '跳过']

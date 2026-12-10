@@ -1,5 +1,6 @@
 import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
+import { recordSignCorrectionAudit, recordSignWithdrawalAudit } from '@/data/audit-link'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
 
@@ -67,16 +68,30 @@ export function runAction(key: string, id: number, action: string): ActionResult
     }
   }
   const lastStatus = meta.statuses[meta.statuses.length - 1]
-  const updated: EntryRow = {
-    ...rows[index],
-    status: target,
-    pending: target !== lastStatus && target !== '已确认',
-    abnormal: NEGATIVE_ACTIONS.some((verb) => action.startsWith(verb)),
-  }
+  // 补录更正只追加审计证据，不改动原签名操作的状态与异常标记。
+  const additive = action === '补录更正'
+  const updated: EntryRow = additive
+    ? { ...rows[index] }
+    : {
+        ...rows[index],
+        status: target,
+        pending: target !== lastStatus && target !== '已确认',
+        abnormal: NEGATIVE_ACTIONS.some((verb) => action.startsWith(verb)),
+      }
   const next = [...rows]
   next[index] = updated
-  saveRows(key, next)
-  return { ok: true, message: `${meta.entity}已${action}，当前状态「${target}」` }
+  if (!additive) {
+    saveRows(key, next)
+  }
+  // 签名验证办理撤回时，同步把实际撤回的那条签名操作写入审计日志，供交接复核。
+  if (key === 'sign' && action === '撤回记录') {
+    recordSignWithdrawalAudit(rows[index])
+  }
+  // 对同一条签名操作补录更正：更正与审计日志都绑定这条签名记录的编号。
+  if (key === 'sign' && action === '补录更正') {
+    recordSignCorrectionAudit(rows[index])
+  }
+  return { ok: true, message: additive ? `${meta.entity}已${action}，审计日志已记录该签名操作的更正` : `${meta.entity}已${action}，当前状态「${target}」` }
 }
 
 export function resetModule(key: string): PageResult {

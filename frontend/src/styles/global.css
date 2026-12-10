@@ -429,4 +429,6 @@ select { appearance: none; background-image: url("data:image/svg+xml,..."); back
 .build-trace-theme { --accent: #1e40af; --warning: #d97706; --danger: #dc2626; --success: #16a34a; }
 .build-trace-theme .stat-card { border-top-color: var(--accent); }
 .build-trace-theme .btn.primary { background: var(--accent); border-color: var(--accent); }
+/* 审计检索按需加载时的占位 */
+.audit-loading { padding: 14px 16px; margin: 0 0 12px; color: var(--muted); background: #fff; border: 1px dashed var(--border); border-radius: 8px; font-size: 13px; }
 /* --- end of global styles --- */

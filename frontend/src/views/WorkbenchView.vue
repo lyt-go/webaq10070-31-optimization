@@ -33,6 +33,15 @@
       </ul>
     </details>
 
+    <Suspense v-if="meta.key === 'audit'">
+      <template #default>
+        <AuditWorkflowPanel />
+      </template>
+      <template #fallback>
+        <p class="audit-loading" data-testid="audit-loading">正在加载审计检索资源…</p>
+      </template>
+    </Suspense>
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -112,7 +121,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 
 import {
   createEntry,
@@ -126,6 +135,9 @@ import {
 } from '@/api/local-service'
 import { listRows } from '@/data/local-store'
 import type { EntryRow } from '@/data/types'
+
+// 审计检索/交接只在审计日志页按需下载，概览与其余模块首屏不会带上这份代码。
+const AuditWorkflowPanel = defineAsyncComponent(() => import('@/audit/AuditWorkflowPanel.vue'))
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
